@@ -1,6 +1,6 @@
 <!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Amakhel Security Manager</title><meta name="theme-color" content="#081a36">
+<title>Amakhel Muhafiz</title><meta name="theme-color" content="#081a36">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -34,8 +34,8 @@ import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "htt
 import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAhv7AEzmc0hCdbOIVoQXygXQLl0rAOAfo",authDomain:"amakhel-security-manager.firebaseapp.com",projectId:"amakhel-security-manager",storageBucket:"amakhel-security-manager.firebasestorage.app",messagingSenderId:"40116275647",appId:"1:40116275647:web:7dc31e00dbe8245107390a"});
 const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
-const T={ur:{title:"اماخیل سیکیورٹی مینیجر",admin:"ایڈمن",ameer:"امیر",muhafiz:"محافظ",feed:"فیڈ",id:"لاگ اِن آئی ڈی",pw:"پاس ورڈ",go:"لاگ اِن کریں",out:"لاگ آؤٹ",soon:"لاگ اِن کامیاب ہے۔ باقی حصے اگلے مراحل میں شامل ہوں گے۔",fill:"آئی ڈی اور پاس ورڈ لکھیں۔",bad:"لاگ اِن نہیں ہوا۔ آئی ڈی، پاس ورڈ اور انٹرنیٹ چیک کریں۔",no:"اس آپشن کی اجازت نہیں، یا اکاؤنٹ ابھی منظور نہیں۔",other:"English"},
-en:{title:"Amakhel Security Manager",admin:"Admin",ameer:"Ameer",muhafiz:"Muhafiz",feed:"Feed",id:"Login ID",pw:"Password",go:"Log in",out:"Log out",soon:"You are logged in. The other parts come in the next stages.",fill:"Enter your ID and password.",bad:"Login failed. Check your ID, password and internet.",no:"This option isn't allowed for you, or your account isn't approved yet.",other:"اردو"}};
+const T={ur:{title:"اماخیل محافظ",admin:"ایڈمن",ameer:"امیر",muhafiz:"محافظ",feed:"فیڈ",id:"لاگ اِن آئی ڈی",pw:"پاس ورڈ",go:"لاگ اِن کریں",out:"لاگ آؤٹ",soon:"لاگ اِن کامیاب ہے۔ باقی حصے اگلے مراحل میں شامل ہوں گے۔",fill:"آئی ڈی اور پاس ورڈ لکھیں۔",bad:"لاگ اِن نہیں ہوا۔ آئی ڈی، پاس ورڈ اور انٹرنیٹ چیک کریں۔",no:"اس آپشن کی اجازت نہیں، یا اکاؤنٹ ابھی منظور نہیں۔",other:"English"},
+en:{title:"Amakhel Muhafiz",admin:"Admin",ameer:"Ameer",muhafiz:"Muhafiz",feed:"Feed",id:"Login ID",pw:"Password",go:"Log in",out:"Log out",soon:"You are logged in. The other parts come in the next stages.",fill:"Enter your ID and password.",bad:"Login failed. Check your ID, password and internet.",no:"This option isn't allowed for you, or your account isn't approved yet.",other:"اردو"}};
 let L='ur',role='admin',m='',me=null;
 function draw(){document.documentElement.lang=L;document.documentElement.dir=L==='ur'?'rtl':'ltr';
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[L][e.dataset.t]);$('#lang').textContent=T[L].other;
