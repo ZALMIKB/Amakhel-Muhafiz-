@@ -46,12 +46,12 @@ label{text-align:start}[hidden]{display:none!important}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,updateDoc,getDocs,collection,query,where} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,getDocs,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAhv7AEzmc0hCdbOIVoQXygXQLl0rAOAfo",authDomain:"amakhel-security-manager.firebaseapp.com",projectId:"amakhel-security-manager",storageBucket:"amakhel-security-manager.firebasestorage.app",messagingSenderId:"40116275647",appId:"1:40116275647:web:7dc31e00dbe8245107390a"});
 const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
-const T={ur:{title:"اماخیل محافظ",admin:"ایڈمن",ameer:"امیر",muhafiz:"محافظ",feed:"فیڈ",id:"لاگ اِن آئی ڈی",pw:"پاس ورڈ",go:"لاگ اِن کریں",out:"لاگ آؤٹ",soon:"لاگ اِن کامیاب ہے۔ باقی حصے اگلے مراحل میں شامل ہوں گے۔",fill:"آئی ڈی اور پاس ورڈ لکھیں۔",bad:"لاگ اِن نہیں ہوا۔ آئی ڈی، پاس ورڈ اور انٹرنیٹ چیک کریں۔",no:"اس آپشن کی اجازت نہیں، یا اکاؤنٹ ابھی منظور نہیں۔",other:"English",toreg:"نئی رجسٹریشن",name:"نام",father:"والد کا نام",phone:"موبائل نمبر",address:"پتہ",newpw:"نیا پاس ورڈ (کم از کم 8 حروف)",send:"درخواست بھیجیں",back:"واپس",sent:"درخواست بھیج دی گئی۔ منظوری کے بعد موبائل نمبر سے لاگ اِن کریں۔",check:"تمام خانے بھریں، نمبر 11 ہندسوں کا اور پاس ورڈ کم از کم 8 حروف کا ہو۔",fail:"کام نہیں ہوا۔ انٹرنیٹ چیک کریں، یا شاید یہ نمبر پہلے سے رجسٹر ہے۔",reqs:"نئی درخواستیں",members:"ممبران",none:"ابھی کوئی نہیں۔",ok:"منظور",deny:"نامنظور",stop:"معطل کریں",start:"بحال کریں",mkameer:"امیر بنائیں",mkmuh:"محافظ بنائیں",reload:"تازہ کریں",pending:"منتظر",active:"فعال",rejected:"نامنظور شدہ",suspended:"معطل",groups:"گروپ",make:"31 گروپ بنائیں",add:"نیا گروپ",rename:"نام بدلیں",ask:"گروپ کا نام لکھیں",nogroup:"ابھی کوئی گروپ نہیں",mygroup:"میرا گروپ"},
-en:{title:"Amakhel Muhafiz",admin:"Admin",ameer:"Ameer",muhafiz:"Muhafiz",feed:"Feed",id:"Login ID",pw:"Password",go:"Log in",out:"Log out",soon:"You are logged in. The other parts come in the next stages.",fill:"Enter your ID and password.",bad:"Login failed. Check your ID, password and internet.",no:"This option isn't allowed for you, or your account isn't approved yet.",other:"اردو",toreg:"Register",name:"Name",father:"Father's name",phone:"Mobile number",address:"Address",newpw:"New password (at least 8 characters)",send:"Send request",back:"Back",sent:"Request sent. After approval, log in with your mobile number.",check:"Fill every box. Number needs 11 digits, password at least 8 characters.",fail:"That didn't work. Check your internet; this number may already be registered.",reqs:"New requests",members:"Members",none:"None yet.",ok:"Approve",deny:"Reject",stop:"Suspend",start:"Reactivate",mkameer:"Make Ameer",mkmuh:"Make Muhafiz",reload:"Refresh",pending:"Pending",active:"Active",rejected:"Rejected",suspended:"Suspended",groups:"Groups",make:"Create 31 groups",add:"New group",rename:"Rename",ask:"Enter the group name",nogroup:"No group yet",mygroup:"My group"}};
-let L='ur',role='admin',m='',me=null,reg=false,kind='muhafiz',list=[],groups=[];const open=new Set();
+const T={ur:{title:"اماخیل محافظ",admin:"ایڈمن",ameer:"امیر",muhafiz:"محافظ",feed:"فیڈ",id:"لاگ اِن آئی ڈی",pw:"پاس ورڈ",go:"لاگ اِن کریں",out:"لاگ آؤٹ",soon:"لاگ اِن کامیاب ہے۔ باقی حصے اگلے مراحل میں شامل ہوں گے۔",fill:"آئی ڈی اور پاس ورڈ لکھیں۔",bad:"لاگ اِن نہیں ہوا۔ آئی ڈی، پاس ورڈ اور انٹرنیٹ چیک کریں۔",no:"اس آپشن کی اجازت نہیں، یا اکاؤنٹ ابھی منظور نہیں۔",other:"English",toreg:"نئی رجسٹریشن",name:"نام",father:"والد کا نام",phone:"موبائل نمبر",address:"پتہ",newpw:"نیا پاس ورڈ (کم از کم 8 حروف)",send:"درخواست بھیجیں",back:"واپس",sent:"درخواست بھیج دی گئی۔ منظوری کے بعد موبائل نمبر سے لاگ اِن کریں۔",check:"تمام خانے بھریں، نمبر 11 ہندسوں کا اور پاس ورڈ کم از کم 8 حروف کا ہو۔",fail:"کام نہیں ہوا۔ انٹرنیٹ چیک کریں، یا شاید یہ نمبر پہلے سے رجسٹر ہے۔",reqs:"نئی درخواستیں",members:"ممبران",none:"ابھی کوئی نہیں۔",ok:"منظور",deny:"نامنظور",stop:"معطل کریں",start:"بحال کریں",mkameer:"امیر بنائیں",mkmuh:"محافظ بنائیں",reload:"تازہ کریں",pending:"منتظر",active:"فعال",rejected:"نامنظور شدہ",suspended:"معطل",groups:"گروپ",make:"31 گروپ بنائیں",add:"نیا گروپ",rename:"نام بدلیں",ask:"گروپ کا نام لکھیں",nogroup:"ابھی کوئی گروپ نہیں",mygroup:"میرا گروپ",on:"ڈیوٹی شروع ہو گئی ہے۔ اپنی اپنی جگہ پہنچ جائیں۔",off:"ابھی ڈیوٹی شروع نہیں ہوئی۔",ended:"ڈیوٹی ختم ہو گئی ہے۔",begin:"ڈیوٹی شروع کریں",end:"ڈیوٹی ختم کریں",sure:"کیا آپ سب کے لیے یہ اعلان کرنا چاہتے ہیں؟",next:"میری اگلی ڈیوٹی",plan:"ڈیوٹی شیڈول",edit:"بدلیں",which:"گروپ نمبر لکھیں، مثلاً 1,2 (خالی رات کے لیے 0)",all:"تمام گروپ"},
+en:{title:"Amakhel Muhafiz",admin:"Admin",ameer:"Ameer",muhafiz:"Muhafiz",feed:"Feed",id:"Login ID",pw:"Password",go:"Log in",out:"Log out",soon:"You are logged in. The other parts come in the next stages.",fill:"Enter your ID and password.",bad:"Login failed. Check your ID, password and internet.",no:"This option isn't allowed for you, or your account isn't approved yet.",other:"اردو",toreg:"Register",name:"Name",father:"Father's name",phone:"Mobile number",address:"Address",newpw:"New password (at least 8 characters)",send:"Send request",back:"Back",sent:"Request sent. After approval, log in with your mobile number.",check:"Fill every box. Number needs 11 digits, password at least 8 characters.",fail:"That didn't work. Check your internet; this number may already be registered.",reqs:"New requests",members:"Members",none:"None yet.",ok:"Approve",deny:"Reject",stop:"Suspend",start:"Reactivate",mkameer:"Make Ameer",mkmuh:"Make Muhafiz",reload:"Refresh",pending:"Pending",active:"Active",rejected:"Rejected",suspended:"Suspended",groups:"Groups",make:"Create 31 groups",add:"New group",rename:"Rename",ask:"Enter the group name",nogroup:"No group yet",mygroup:"My group",on:"Duty has started. Go to your places.",off:"Duty has not started.",ended:"Duty has ended.",begin:"Start duty",end:"End duty",sure:"Announce this to everyone?",next:"My next duty",plan:"Duty schedule",edit:"Change",which:"Enter group numbers, e.g. 1,2 (0 for none)",all:"All groups"}};
+let L='ur',role='admin',m='',me=null,reg=false,kind='muhafiz',list=[],groups=[];const open=new Set();let duty=null,plan={},watch=null;
 function draw(){document.documentElement.lang=L;document.documentElement.dir=L==='ur'?'rtl':'ltr';
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[L][e.dataset.t]);$('#lang').textContent=T[L].other;
 $('#msg').textContent=m?T[L][m]:'';$('#login').hidden=!!me||reg;$('#reg').hidden=!!me||!reg;$('#toreg').hidden=role!=='muhafiz'&&role!=='feed';panel();$('#home').hidden=!me;$('#who').textContent=me?(me.name||'')+' · '+T[L][me.role]:'';}
@@ -71,8 +71,26 @@ if(u.status==='pending'){btn('ok',{status:'active'});btn('deny',{status:'rejecte
 if(u.status!=='active')return btn('start',{status:'active'});
 if(u.role!=='feed'){const sel=el('select','',c);[{id:'',name:t.nogroup},...groups].forEach(g=>{el('option',g.name,sel).value=g.id});sel.value=u.group||'';sel.onchange=()=>save(()=>updateDoc(doc(db,'users',u.id),{group:sel.value}))}
 btn('stop',{status:'suspended'});u.role==='ameer'?btn('mkmuh',{role:'muhafiz'}):btn('mkameer',{role:'ameer'})}
-function panel(){const p=$('#panel'),t=T[L];p.textContent='';$('#soon').hidden=!!boss();if(!boss()&&!inTeam())return;
-el('button',t.reload,p).onclick=load;
+const pad=n=>String(n).padStart(2,'0'),gid=n=>'g'+pad(n);
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function onNight(date){if(plan[date])return plan[date];const d=+date.slice(8);if(d===31)return Array.from({length:31},(_,i)=>gid(i+1));
+const n=d>15?d-15:d;return(n===15?[29,30,31]:[2*n-1,2*n]).map(gid)}
+const names=(date,ids)=>+date.slice(8)===31&&!plan[date]?T[L].all:ids.map(gname).join('، ')||'—';
+function month(offset){const n=new Date(),y=n.getFullYear(),mo=n.getMonth()+offset,count=new Date(y,mo+1,0).getDate();return Array.from({length:count},(_,i)=>iso(new Date(y,mo,i+1)))}
+const tonight=()=>iso(new Date(Date.now()-12*3600e3));
+function dutyPart(p){const t=T[L],on=duty?.on;
+const b=el('div','',p);b.className='card';el('b',on?t.on:duty?t.ended:t.off,b);
+if(duty)el('div',duty.night+' — '+new Date(duty.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),b);
+if(on)el('div',names(duty.night,onNight(duty.night)),b);
+if(boss())el('button',on?t.end:t.begin,b).onclick=()=>{if(confirm(t.sure))save(()=>setDoc(doc(db,'status','duty'),{on:!on,night:on?duty.night:tonight(),at:Date.now()}))};
+if(me.group){const mine=[...month(0),...month(1)].filter(d=>d>=tonight()&&onNight(d).includes(me.group)).slice(0,2);
+el('h1',t.next,p);el('div',mine.join(' ، ')||t.none,p)}
+[0,1].forEach(o=>{const days=month(o),f=fold('plan'+o,t.plan+' '+days[0].slice(0,7),p);
+days.forEach(date=>{const ids=onNight(date),row=el('div','',f);row.className='card';el('b',date,row);el('div',names(date,ids),row);
+if(me.role==='admin')el('button',t.edit,row).onclick=()=>{const a=prompt(t.which,ids.map(i=>+i.slice(1)).join(','));if(a===null||!a.trim())return;
+const picked=[...new Set((a.match(/\d+/g)||[]).map(Number))].filter(n=>n>=1&&n<=31).map(gid);save(()=>setDoc(doc(db,'schedule',date),{groups:picked}))}})})}
+function panel(){const p=$('#panel'),t=T[L];p.textContent='';$('#soon').hidden=!!(boss()||inTeam());if(!boss()&&!inTeam())return;
+el('button',t.reload,p).onclick=load;dutyPart(p);
 const title=(x,rows)=>{el('h1',x+' ('+rows.length+')',p);if(!rows.length)el('div',t.none,p)};
 if(boss()){const req=list.filter(u=>u.status==='pending');title(t.reqs,req);req.forEach(u=>card(u,p))}
 if(me.role==='admin'){const all=list.filter(u=>u.status!=='pending'&&u.role!=='admin');title(t.members,all);all.forEach(u=>card(u,p));
@@ -85,8 +103,11 @@ el('button',t.rename,d).onclick=()=>{const n=prompt(t.ask,g.name)?.trim();if(n)s
 el('button',t.add,p).onclick=()=>{const n=prompt(t.ask)?.trim();if(n)save(()=>setDoc(doc(db,'groups','x'+Date.now()),{name:n}))}}
 if(inTeam()){el('h1',t.mygroup+': '+gname(me.group),p);
 list.filter(u=>me.group&&u.group===me.group&&u.status==='active').forEach(u=>{const c=el('div',u.name+' — '+t[u.role]+' — '+u.phone,p);c.className='card'})}}
+function stopWatch(){if(watch)watch();watch=null;duty=null}
 async function load(){if(!boss()&&!inTeam())return;try{const ref=collection(db,'users'),rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
-me=await profile(auth.currentUser);if(!me)return draw();
+me=await profile(auth.currentUser);if(!me){stopWatch();return draw()}
+if(!watch)watch=onSnapshot(doc(db,'status','duty'),s=>{duty=s.data()||null;draw()},()=>{watch=null});
+plan=Object.fromEntries((await getDocs(collection(db,'schedule'))).docs.map(d=>[d.id,d.data().groups]));
 groups=rows(await getDocs(collection(db,'groups'))).sort((a,b)=>a.id.localeCompare(b.id));
 if(me.role==='admin')list=rows(await getDocs(ref));else{
 let got=me.role==='ameer'?rows(await getDocs(query(ref,where('role','==','feed'),where('status','==','pending')))):[];
@@ -107,7 +128,7 @@ busy=true;$('#go').disabled=true;
 try{const c=await signInWithEmailAndPassword(auth,id+'@amakhel.app',pw);const d=await profile(c.user).catch(()=>null);
 if(!d||d.role!==role){await signOut(auth);m='no'}else{me=d;$('#pw').value=''}}catch(e){m='bad'}
 busy=false;$('#go').disabled=false;draw();load()};
-$('#out').onclick=()=>{list=[];groups=[];open.clear();m='';signOut(auth)};
+$('#out').onclick=()=>{stopWatch();list=[];groups=[];plan={};open.clear();m='';signOut(auth)};
 onAuthStateChanged(auth,async u=>{if(busy)return;me=u?await profile(u).catch(()=>null):null;draw();load()});
 draw();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
