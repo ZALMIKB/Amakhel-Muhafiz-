@@ -1,0 +1,55 @@
+<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amakhel Security Manager</title><meta name="theme-color" content="#081a36">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081a36;color:#f1f6ff;font:16px/1.7 'Noto Naskh Arabic',sans-serif}
+main{max-width:420px;margin:auto;padding:20px;display:flex;flex-direction:column;gap:12px;text-align:center}
+img{width:150px;height:150px;border-radius:50%;border:4px solid #38bdf8;align-self:center}
+h1{font-size:22px;margin:0;color:#7dd3fc}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,input{font:inherit;min-height:50px;border-radius:12px;border:1px solid #2b5ea8;padding:0 14px}
+button{background:#12294d;color:#fff;font-weight:700}
+button[aria-pressed=true],.go{background:#1d5fd6;border-color:#38bdf8}
+input{background:#fff;color:#0b1f40;width:100%;direction:ltr}
+label{text-align:start}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #38bdf8}
+</style></head><body><main>
+<button id="lang">English</button>
+<img src="icon-512.png" alt="Islahi Tehreek Amakhel">
+<h1 data-t="title"></h1>
+<section id="login" style="display:flex;flex-direction:column;gap:12px">
+<div class="roles"><button data-r="admin" data-t="admin" aria-pressed="true"></button><button data-r="ameer" data-t="ameer" aria-pressed="false"></button><button data-r="muhafiz" data-t="muhafiz" aria-pressed="false"></button><button data-r="feed" data-t="feed" aria-pressed="false"></button></div>
+<label><span data-t="id"></span><input id="uid" autocomplete="username"></label>
+<label><span data-t="pw"></span><input id="pw" type="password" autocomplete="current-password"></label>
+<button class="go" id="go" data-t="go"></button>
+</section>
+<section id="home" hidden style="display:flex;flex-direction:column;gap:12px"><h1 id="who"></h1><div data-t="soon"></div><button id="out" data-t="out"></button></section>
+<div id="msg" role="status"></div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAhv7AEzmc0hCdbOIVoQXygXQLl0rAOAfo",authDomain:"amakhel-security-manager.firebaseapp.com",projectId:"amakhel-security-manager",storageBucket:"amakhel-security-manager.firebasestorage.app",messagingSenderId:"40116275647",appId:"1:40116275647:web:7dc31e00dbe8245107390a"});
+const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
+const T={ur:{title:"اماخیل سیکیورٹی مینیجر",admin:"ایڈمن",ameer:"امیر",muhafiz:"محافظ",feed:"فیڈ",id:"لاگ اِن آئی ڈی",pw:"پاس ورڈ",go:"لاگ اِن کریں",out:"لاگ آؤٹ",soon:"لاگ اِن کامیاب ہے۔ باقی حصے اگلے مراحل میں شامل ہوں گے۔",fill:"آئی ڈی اور پاس ورڈ لکھیں۔",bad:"لاگ اِن نہیں ہوا۔ آئی ڈی، پاس ورڈ اور انٹرنیٹ چیک کریں۔",no:"اس آپشن کی اجازت نہیں، یا اکاؤنٹ ابھی منظور نہیں۔",other:"English"},
+en:{title:"Amakhel Security Manager",admin:"Admin",ameer:"Ameer",muhafiz:"Muhafiz",feed:"Feed",id:"Login ID",pw:"Password",go:"Log in",out:"Log out",soon:"You are logged in. The other parts come in the next stages.",fill:"Enter your ID and password.",bad:"Login failed. Check your ID, password and internet.",no:"This option isn't allowed for you, or your account isn't approved yet.",other:"اردو"}};
+let L='ur',role='admin',m='',me=null;
+function draw(){document.documentElement.lang=L;document.documentElement.dir=L==='ur'?'rtl':'ltr';
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[L][e.dataset.t]);$('#lang').textContent=T[L].other;
+$('#msg').textContent=m?T[L][m]:'';$('#login').hidden=!!me;$('#home').hidden=!me;$('#who').textContent=me?(me.name||'')+' · '+T[L][me.role]:'';}
+$('#lang').onclick=()=>{L=L==='ur'?'en':'ur';draw()};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+async function profile(u){const s=await getDoc(doc(db,'users',u.uid));const d=s.data();return d&&d.status==='active'?d:null}
+let busy=false;
+$('#go').onclick=async()=>{const id=$('#uid').value.trim().toLowerCase(),pw=$('#pw').value;m='';if(!id||!pw){m='fill';return draw()}
+busy=true;$('#go').disabled=true;
+try{const c=await signInWithEmailAndPassword(auth,id+'@amakhel.app',pw);const d=await profile(c.user).catch(()=>null);
+if(!d||d.role!==role){await signOut(auth);m='no'}else{me=d;$('#pw').value=''}}catch(e){m='bad'}
+busy=false;$('#go').disabled=false;draw()};
+$('#out').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{if(busy)return;me=u?await profile(u).catch(()=>null):null;draw()});
+draw();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
