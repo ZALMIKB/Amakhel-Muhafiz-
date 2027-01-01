@@ -15,6 +15,9 @@ button[aria-pressed=true],.go{background:#1d5fd6;border-color:#38bdf8}
 input{background:#fff;color:#0b1f40;width:100%;direction:ltr}
 label{text-align:start}[hidden]{display:none!important}
 :focus-visible{outline:3px solid #38bdf8}
+.col{display:flex;flex-direction:column;gap:12px}
+.card{border:1px solid #2b5ea8;border-radius:12px;padding:10px 14px;text-align:start;overflow-wrap:anywhere}
+.card button{margin-block-start:8px;margin-inline-end:8px;min-height:44px}
 </style></head><body><main>
 <button id="lang">English</button>
 <img src="icon-512.png" alt="Islahi Tehreek Amakhel">
@@ -24,32 +27,68 @@ label{text-align:start}[hidden]{display:none!important}
 <label><span data-t="id"></span><input id="uid" autocomplete="username"></label>
 <label><span data-t="pw"></span><input id="pw" type="password" autocomplete="current-password"></label>
 <button class="go" id="go" data-t="go"></button>
+<button id="toreg" data-t="toreg" hidden></button>
 </section>
-<section id="home" hidden style="display:flex;flex-direction:column;gap:12px"><h1 id="who"></h1><div data-t="soon"></div><button id="out" data-t="out"></button></section>
+<section id="reg" class="col" hidden>
+<div class="roles"><button data-k="muhafiz" data-t="muhafiz" aria-pressed="true"></button><button data-k="feed" data-t="feed" aria-pressed="false"></button></div>
+<label><span data-t="name"></span><input id="rn" dir="auto" maxlength="60"></label>
+<label><span data-t="father"></span><input id="rf" dir="auto" maxlength="60"></label>
+<label><span data-t="phone"></span><input id="rp" inputmode="numeric" placeholder="03XXXXXXXXX" maxlength="11"></label>
+<label><span data-t="address"></span><input id="ra" dir="auto" maxlength="150"></label>
+<label><span data-t="newpw"></span><input id="rw" type="password" autocomplete="new-password"></label>
+<button class="go" id="send" data-t="send"></button>
+<button id="back" data-t="back"></button>
+</section>
+<section id="home" hidden style="display:flex;flex-direction:column;gap:12px"><h1 id="who"></h1><div data-t="soon" id="soon"></div><div id="panel" class="col"></div><button id="out" data-t="out"></button></section>
 <div id="msg" role="status"></div>
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,getDocs,collection,query,where} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAhv7AEzmc0hCdbOIVoQXygXQLl0rAOAfo",authDomain:"amakhel-security-manager.firebaseapp.com",projectId:"amakhel-security-manager",storageBucket:"amakhel-security-manager.firebasestorage.app",messagingSenderId:"40116275647",appId:"1:40116275647:web:7dc31e00dbe8245107390a"});
 const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
-const T={ur:{title:"اماخیل محافظ",admin:"ایڈمن",ameer:"امیر",muhafiz:"محافظ",feed:"فیڈ",id:"لاگ اِن آئی ڈی",pw:"پاس ورڈ",go:"لاگ اِن کریں",out:"لاگ آؤٹ",soon:"لاگ اِن کامیاب ہے۔ باقی حصے اگلے مراحل میں شامل ہوں گے۔",fill:"آئی ڈی اور پاس ورڈ لکھیں۔",bad:"لاگ اِن نہیں ہوا۔ آئی ڈی، پاس ورڈ اور انٹرنیٹ چیک کریں۔",no:"اس آپشن کی اجازت نہیں، یا اکاؤنٹ ابھی منظور نہیں۔",other:"English"},
-en:{title:"Amakhel Muhafiz",admin:"Admin",ameer:"Ameer",muhafiz:"Muhafiz",feed:"Feed",id:"Login ID",pw:"Password",go:"Log in",out:"Log out",soon:"You are logged in. The other parts come in the next stages.",fill:"Enter your ID and password.",bad:"Login failed. Check your ID, password and internet.",no:"This option isn't allowed for you, or your account isn't approved yet.",other:"اردو"}};
-let L='ur',role='admin',m='',me=null;
+const T={ur:{title:"اماخیل محافظ",admin:"ایڈمن",ameer:"امیر",muhafiz:"محافظ",feed:"فیڈ",id:"لاگ اِن آئی ڈی",pw:"پاس ورڈ",go:"لاگ اِن کریں",out:"لاگ آؤٹ",soon:"لاگ اِن کامیاب ہے۔ باقی حصے اگلے مراحل میں شامل ہوں گے۔",fill:"آئی ڈی اور پاس ورڈ لکھیں۔",bad:"لاگ اِن نہیں ہوا۔ آئی ڈی، پاس ورڈ اور انٹرنیٹ چیک کریں۔",no:"اس آپشن کی اجازت نہیں، یا اکاؤنٹ ابھی منظور نہیں۔",other:"English",toreg:"نئی رجسٹریشن",name:"نام",father:"والد کا نام",phone:"موبائل نمبر",address:"پتہ",newpw:"نیا پاس ورڈ (کم از کم 8 حروف)",send:"درخواست بھیجیں",back:"واپس",sent:"درخواست بھیج دی گئی۔ منظوری کے بعد موبائل نمبر سے لاگ اِن کریں۔",check:"تمام خانے بھریں، نمبر 11 ہندسوں کا اور پاس ورڈ کم از کم 8 حروف کا ہو۔",fail:"کام نہیں ہوا۔ انٹرنیٹ چیک کریں، یا شاید یہ نمبر پہلے سے رجسٹر ہے۔",reqs:"نئی درخواستیں",members:"ممبران",none:"ابھی کوئی نہیں۔",ok:"منظور",deny:"نامنظور",stop:"معطل کریں",start:"بحال کریں",mkameer:"امیر بنائیں",mkmuh:"محافظ بنائیں",reload:"تازہ کریں",pending:"منتظر",active:"فعال",rejected:"نامنظور شدہ",suspended:"معطل"},
+en:{title:"Amakhel Muhafiz",admin:"Admin",ameer:"Ameer",muhafiz:"Muhafiz",feed:"Feed",id:"Login ID",pw:"Password",go:"Log in",out:"Log out",soon:"You are logged in. The other parts come in the next stages.",fill:"Enter your ID and password.",bad:"Login failed. Check your ID, password and internet.",no:"This option isn't allowed for you, or your account isn't approved yet.",other:"اردو",toreg:"Register",name:"Name",father:"Father's name",phone:"Mobile number",address:"Address",newpw:"New password (at least 8 characters)",send:"Send request",back:"Back",sent:"Request sent. After approval, log in with your mobile number.",check:"Fill every box. Number needs 11 digits, password at least 8 characters.",fail:"That didn't work. Check your internet; this number may already be registered.",reqs:"New requests",members:"Members",none:"None yet.",ok:"Approve",deny:"Reject",stop:"Suspend",start:"Reactivate",mkameer:"Make Ameer",mkmuh:"Make Muhafiz",reload:"Refresh",pending:"Pending",active:"Active",rejected:"Rejected",suspended:"Suspended"}};
+let L='ur',role='admin',m='',me=null,reg=false,kind='muhafiz',list=[];
 function draw(){document.documentElement.lang=L;document.documentElement.dir=L==='ur'?'rtl':'ltr';
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[L][e.dataset.t]);$('#lang').textContent=T[L].other;
-$('#msg').textContent=m?T[L][m]:'';$('#login').hidden=!!me;$('#home').hidden=!me;$('#who').textContent=me?(me.name||'')+' · '+T[L][me.role]:'';}
+$('#msg').textContent=m?T[L][m]:'';$('#login').hidden=!!me||reg;$('#reg').hidden=!!me||!reg;$('#toreg').hidden=role!=='muhafiz'&&role!=='feed';panel();$('#home').hidden=!me;$('#who').textContent=me?(me.name||'')+' · '+T[L][me.role]:'';}
 $('#lang').onclick=()=>{L=L==='ur'?'en':'ur';draw()};
-document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));m='';draw()});
 async function profile(u){const s=await getDoc(doc(db,'users',u.uid));const d=s.data();return d&&d.status==='active'?d:null}
+const boss=()=>me&&(me.role==='admin'||me.role==='ameer');
+function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+function panel(){const p=$('#panel'),t=T[L];p.textContent='';$('#soon').hidden=!!boss();if(!boss())return;
+el('button',t.reload,p).onclick=load;
+const group=(title,rows)=>{el('h1',title+' ('+rows.length+')',p);if(!rows.length)el('div',t.none,p);rows.forEach(card)};
+const card=u=>{const c=el('div','',p);c.className='card';el('b',u.name+' — '+t[u.role],c);
+el('div',t.father+': '+u.father,c);el('div',t.phone+': '+u.phone,c);el('div',t.address+': '+u.address,c);el('div',t[u.status],c);
+const btn=(k,change)=>el('button',t[k],c).onclick=async e=>{e.target.disabled=true;try{await updateDoc(doc(db,'users',u.id),change);m=''}catch(x){m='fail'}await load()};
+if(u.status==='pending'){btn('ok',{status:'active'});btn('deny',{status:'rejected'})}
+else{if(u.status==='active'){btn('stop',{status:'suspended'});u.role==='ameer'?btn('mkmuh',{role:'muhafiz'}):btn('mkameer',{role:'ameer'})}else btn('start',{status:'active'})}};
+group(t.reqs,list.filter(u=>u.status==='pending'));
+if(me.role==='admin')group(t.members,list.filter(u=>u.status!=='pending'&&u.role!=='admin'))}
+async function load(){if(!boss())return;try{const ref=collection(db,'users');
+const s=await getDocs(me.role==='admin'?ref:query(ref,where('role','==','feed'),where('status','==','pending')));
+list=s.docs.map(d=>({...d.data(),id:d.id}))}catch(x){m='fail'}draw()}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#toreg').onclick=()=>{reg=true;m='';kind=role;document.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===kind));draw()};
+$('#back').onclick=()=>{reg=false;m='';draw()};
+$('#send').onclick=async()=>{const v=i=>$(i).value.trim(),data={name:v('#rn'),father:v('#rf'),phone:v('#rp'),address:v('#ra'),role:kind,status:'pending'},pw=$('#rw').value;
+if(!data.name||!data.father||!data.address||!/^03\d{9}$/.test(data.phone)||pw.length<8){m='check';return draw()}
+busy=true;$('#send').disabled=true;const email=data.phone+'@amakhel.app';
+try{let c;try{c=await createUserWithEmailAndPassword(auth,email,pw)}catch(x){if(x.code!=='auth/email-already-in-use')throw x;c=await signInWithEmailAndPassword(auth,email,pw)}
+const r=doc(db,'users',c.user.uid);if(!(await getDoc(r)).exists())await setDoc(r,data);
+m='sent';reg=false;document.querySelectorAll('#reg input').forEach(i=>i.value='')}catch(x){m='fail'}
+await signOut(auth).catch(()=>{});busy=false;$('#send').disabled=false;draw()};
 let busy=false;
 $('#go').onclick=async()=>{const id=$('#uid').value.trim().toLowerCase(),pw=$('#pw').value;m='';if(!id||!pw){m='fill';return draw()}
 busy=true;$('#go').disabled=true;
 try{const c=await signInWithEmailAndPassword(auth,id+'@amakhel.app',pw);const d=await profile(c.user).catch(()=>null);
 if(!d||d.role!==role){await signOut(auth);m='no'}else{me=d;$('#pw').value=''}}catch(e){m='bad'}
-busy=false;$('#go').disabled=false;draw()};
-$('#out').onclick=()=>signOut(auth);
-onAuthStateChanged(auth,async u=>{if(busy)return;me=u?await profile(u).catch(()=>null):null;draw()});
+busy=false;$('#go').disabled=false;draw();load()};
+$('#out').onclick=()=>{list=[];m='';signOut(auth)};
+onAuthStateChanged(auth,async u=>{if(busy)return;me=u?await profile(u).catch(()=>null):null;draw();load()});
 draw();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
