@@ -30,7 +30,7 @@ label{text-align:start}[hidden]{display:none!important}
 <h1 data-t="title"></h1>
 <section id="login" style="display:flex;flex-direction:column;gap:12px">
 <div class="roles"><button data-r="admin" data-t="admin" aria-pressed="true"></button><button data-r="ameer" data-t="ameer" aria-pressed="false"></button><button data-r="muhafiz" data-t="muhafiz" aria-pressed="false"></button><button data-r="feed" data-t="feed" aria-pressed="false"></button></div>
-<label><span data-t="id"></span><input id="uid" autocomplete="username"></label>
+<label><span data-t="id" id="idlab"></span><input id="uid" autocomplete="username"></label>
 <label><span data-t="pw"></span><input id="pw" type="password" autocomplete="current-password"></label>
 <button class="go" id="go" data-t="go"></button>
 <button id="toreg" data-t="toreg" hidden></button>
@@ -54,28 +54,36 @@ import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUser
 import {getFirestore,doc,getDoc,setDoc,updateDoc,getDocs,collection,query,where,onSnapshot,writeBatch,serverTimestamp,orderBy,limit,deleteDoc,deleteField,getCountFromServer} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAhv7AEzmc0hCdbOIVoQXygXQLl0rAOAfo",authDomain:"amakhel-security-manager.firebaseapp.com",projectId:"amakhel-security-manager",storageBucket:"amakhel-security-manager.firebasestorage.app",messagingSenderId:"40116275647",appId:"1:40116275647:web:7dc31e00dbe8245107390a"});
 const auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
-const T={ur:{title:"اماخیل محافظ",admin:"ایڈمن",ameer:"امیر",muhafiz:"محافظ",feed:"فیڈ",dash:"ڈیش بورڈ",present:"حاضر",rep:"رپورٹ",reqShort:"درخواستیں",people:"ممبران اور گروپ",myatt:"اس ماہ میری حاضریاں",id:"لاگ اِن آئی ڈی",pw:"پاس ورڈ",go:"لاگ اِن کریں",out:"لاگ آؤٹ",soon:"لاگ اِن کامیاب ہے۔ باقی حصے اگلے مراحل میں شامل ہوں گے۔",fill:"آئی ڈی اور پاس ورڈ لکھیں۔",bad:"لاگ اِن نہیں ہوا۔ آئی ڈی، پاس ورڈ اور انٹرنیٹ چیک کریں۔",no:"اس آپشن کی اجازت نہیں، یا اکاؤنٹ ابھی منظور نہیں۔",other:"English",toreg:"نئی رجسٹریشن",name:"نام",father:"والد کا نام",phone:"موبائل نمبر",address:"پتہ",newpw:"نیا پاس ورڈ (کم از کم 8 حروف)",send:"درخواست بھیجیں",back:"واپس",sent:"درخواست بھیج دی گئی۔ منظوری کے بعد موبائل نمبر سے لاگ اِن کریں۔",check:"تمام خانے بھریں، نمبر 11 ہندسوں کا اور پاس ورڈ کم از کم 8 حروف کا ہو۔",fail:"کام نہیں ہوا۔ انٹرنیٹ چیک کریں، یا شاید یہ نمبر پہلے سے رجسٹر ہے۔",reqs:"نئی درخواستیں",members:"ممبران",none:"ابھی کوئی نہیں۔",ok:"منظور",deny:"نامنظور",stop:"معطل کریں",start:"بحال کریں",mkameer:"امیر بنائیں",mkmuh:"محافظ بنائیں",reload:"تازہ کریں",pending:"منتظر",active:"فعال",rejected:"نامنظور شدہ",suspended:"معطل",groups:"گروپ",make:"15 گروپ بنائیں",add:"نیا گروپ",rename:"نام بدلیں",ask:"گروپ کا نام لکھیں",nogroup:"ابھی کوئی گروپ نہیں",mygroup:"میرا گروپ",on:"ڈیوٹی شروع ہو گئی ہے۔ اپنی اپنی جگہ پہنچ جائیں۔",off:"ابھی ڈیوٹی شروع نہیں ہوئی۔",ended:"ڈیوٹی ختم ہو گئی ہے۔",begin:"ڈیوٹی شروع کریں",end:"ڈیوٹی ختم کریں",sure:"کیا آپ سب کے لیے یہ اعلان کرنا چاہتے ہیں؟",next:"میری اگلی ڈیوٹی",plan:"ڈیوٹی شیڈول",edit:"بدلیں",which:"گروپ نمبر لکھیں، مثلاً 1,2 (خالی رات کے لیے 0)",all:"تمام گروپ",checkin:"حاضری لگائیں (سیلفی)",checkout:"ڈیوٹی سے چیک آؤٹ",snap:"تصویر لیں",cancel:"منسوخ",here:"یہاں گروپ کا علاقہ مقرر کریں",radius:"دائرہ کتنے میٹر ہو؟",area:"علاقہ مقرر ہے",noarea:"آپ کے گروپ کا علاقہ ابھی مقرر نہیں۔",far:"آپ علاقے سے باہر ہیں۔ فاصلہ (میٹر):",denied:"کیمرہ یا لوکیشن کی اجازت دیں اور دوبارہ کوشش کریں۔",saved:"محفوظ ہو گیا۔",fine:"حالات ٹھیک ہیں",bad2:"مسئلہ ہے",what:"مسئلہ لکھیں",reports:"حالات کی رپورٹیں",att:"حاضری",in:"آمد",outT:"واپسی",map:"نقشے پر دیکھیں",selfie:"سیلفی دکھائیں",count:"کل ڈیوٹیاں",monthly:"ماہانہ حاضری",sos:"SOS ہنگامی مدد",sosq:"کیا سب کو ہنگامی پیغام بھیجنا ہے؟",help:"کو مدد چاہیے!",call:"فون کریں",done:"مسئلہ حل ہو گیا",noloc:"لوکیشن ابھی نہیں ملی۔",write:"پیغام لکھیں",photo:"تصویر لگائیں",post:"پوسٹ کریں",like:"پسند",dislike:"ناپسند",comments:"تبصرے",comment:"تبصرہ لکھیں",del:"حذف کریں",delq:"کیا اسے حذف کرنا ہے؟",full:"آج کی 25 تصویریں پوری ہو چکی ہیں۔",daily:"پوسٹیں ہر روز دوپہر 12 بجے حذف ہو جاتی ہیں۔",closed:"آپ ابھی پسند، ناپسند اور تبصرہ کر سکتے ہیں۔"},
-en:{title:"Amakhel Muhafiz",admin:"Admin",ameer:"Ameer",muhafiz:"Muhafiz",feed:"Feed",dash:"Dashboard",present:"Present",rep:"Reports",reqShort:"Requests",people:"Members and groups",myatt:"My attendance this month",id:"Login ID",pw:"Password",go:"Log in",out:"Log out",soon:"You are logged in. The other parts come in the next stages.",fill:"Enter your ID and password.",bad:"Login failed. Check your ID, password and internet.",no:"This option isn't allowed for you, or your account isn't approved yet.",other:"اردو",toreg:"Register",name:"Name",father:"Father's name",phone:"Mobile number",address:"Address",newpw:"New password (at least 8 characters)",send:"Send request",back:"Back",sent:"Request sent. After approval, log in with your mobile number.",check:"Fill every box. Number needs 11 digits, password at least 8 characters.",fail:"That didn't work. Check your internet; this number may already be registered.",reqs:"New requests",members:"Members",none:"None yet.",ok:"Approve",deny:"Reject",stop:"Suspend",start:"Reactivate",mkameer:"Make Ameer",mkmuh:"Make Muhafiz",reload:"Refresh",pending:"Pending",active:"Active",rejected:"Rejected",suspended:"Suspended",groups:"Groups",make:"Create 15 groups",add:"New group",rename:"Rename",ask:"Enter the group name",nogroup:"No group yet",mygroup:"My group",on:"Duty has started. Go to your places.",off:"Duty has not started.",ended:"Duty has ended.",begin:"Start duty",end:"End duty",sure:"Announce this to everyone?",next:"My next duty",plan:"Duty schedule",edit:"Change",which:"Enter group numbers, e.g. 1,2 (0 for none)",all:"All groups",checkin:"Check in (selfie)",checkout:"Check out",snap:"Take photo",cancel:"Cancel",here:"Set group area here",radius:"Radius in metres?",area:"Area is set",noarea:"Your group area is not set yet.",far:"You are outside the area. Distance (m):",denied:"Allow camera and location, then try again.",saved:"Saved.",fine:"All is well",bad2:"There is a problem",what:"Describe the problem",reports:"Situation reports",att:"Attendance",in:"In",outT:"Out",map:"Open map",selfie:"Show selfie",count:"Total duties",monthly:"Monthly attendance",sos:"SOS emergency",sosq:"Send an emergency alert to everyone?",help:"needs help!",call:"Call",done:"Problem solved",noloc:"No location yet.",write:"Write a message",photo:"Add photo",post:"Post",like:"Like",dislike:"Dislike",comments:"Comments",comment:"Write a comment",del:"Delete",delq:"Delete this?",full:"Today's 25 photos are used up.",daily:"Posts are deleted every day at 12 noon.",closed:"You can like, dislike and comment right now."}};
+const T={ur:{auto:"خودکار",window:"ڈیوٹی صرف رات 8 بجے سے صبح 6:30 تک شروع ہو سکتی ہے۔",night:"ڈیوٹی ختم ہے۔ آپ کا ڈیش بورڈ رات 8 بجے کھلے گا۔",fillfeed:"موبائل نمبر لکھیں۔",checkfeed:"نام، والد کا نام اور 11 ہندسوں کا موبائل نمبر لکھیں۔",title:"اماخیل محافظ",admin:"ایڈمن",ameer:"امیر",muhafiz:"محافظ",feed:"فیڈ",dash:"ڈیش بورڈ",present:"حاضر",rep:"رپورٹ",reqShort:"درخواستیں",people:"ممبران اور گروپ",myatt:"اس ماہ میری حاضریاں",id:"لاگ اِن آئی ڈی",pw:"پاس ورڈ",go:"لاگ اِن کریں",out:"لاگ آؤٹ",soon:"لاگ اِن کامیاب ہے۔ باقی حصے اگلے مراحل میں شامل ہوں گے۔",fill:"آئی ڈی اور پاس ورڈ لکھیں۔",bad:"لاگ اِن نہیں ہوا۔ آئی ڈی، پاس ورڈ اور انٹرنیٹ چیک کریں۔",no:"اس آپشن کی اجازت نہیں، یا اکاؤنٹ ابھی منظور نہیں۔",other:"English",toreg:"نئی رجسٹریشن",name:"نام",father:"والد کا نام",phone:"موبائل نمبر",address:"پتہ",newpw:"نیا پاس ورڈ (کم از کم 8 حروف)",send:"درخواست بھیجیں",back:"واپس",sent:"درخواست بھیج دی گئی۔ منظوری کے بعد موبائل نمبر سے لاگ اِن کریں۔",check:"تمام خانے بھریں، نمبر 11 ہندسوں کا اور پاس ورڈ کم از کم 8 حروف کا ہو۔",fail:"کام نہیں ہوا۔ انٹرنیٹ چیک کریں، یا شاید یہ نمبر پہلے سے رجسٹر ہے۔",reqs:"نئی درخواستیں",members:"ممبران",none:"ابھی کوئی نہیں۔",ok:"منظور",deny:"نامنظور",stop:"معطل کریں",start:"بحال کریں",mkameer:"امیر بنائیں",mkmuh:"محافظ بنائیں",reload:"تازہ کریں",pending:"منتظر",active:"فعال",rejected:"نامنظور شدہ",suspended:"معطل",groups:"گروپ",make:"15 گروپ بنائیں",add:"نیا گروپ",rename:"نام بدلیں",ask:"گروپ کا نام لکھیں",nogroup:"ابھی کوئی گروپ نہیں",mygroup:"میرا گروپ",on:"ڈیوٹی شروع ہو گئی ہے۔ اپنی اپنی جگہ پہنچ جائیں۔",off:"ابھی ڈیوٹی شروع نہیں ہوئی۔",ended:"ڈیوٹی ختم ہو گئی ہے۔",begin:"ڈیوٹی شروع کریں",end:"ڈیوٹی ختم کریں",sure:"کیا آپ سب کے لیے یہ اعلان کرنا چاہتے ہیں؟",next:"میری اگلی ڈیوٹی",plan:"ڈیوٹی شیڈول",edit:"بدلیں",which:"گروپ نمبر لکھیں، مثلاً 1,2 (خالی رات کے لیے 0)",all:"تمام گروپ",checkin:"حاضری لگائیں (سیلفی)",checkout:"ڈیوٹی سے چیک آؤٹ",snap:"تصویر لیں",cancel:"منسوخ",here:"یہاں گروپ کا علاقہ مقرر کریں",radius:"دائرہ کتنے میٹر ہو؟",area:"علاقہ مقرر ہے",noarea:"آپ کے گروپ کا علاقہ ابھی مقرر نہیں۔",far:"آپ علاقے سے باہر ہیں۔ فاصلہ (میٹر):",denied:"کیمرہ یا لوکیشن کی اجازت دیں اور دوبارہ کوشش کریں۔",saved:"محفوظ ہو گیا۔",fine:"حالات ٹھیک ہیں",bad2:"مسئلہ ہے",what:"مسئلہ لکھیں",reports:"حالات کی رپورٹیں",att:"حاضری",in:"آمد",outT:"واپسی",map:"نقشے پر دیکھیں",selfie:"سیلفی دکھائیں",count:"کل ڈیوٹیاں",monthly:"ماہانہ حاضری",sos:"SOS ہنگامی مدد",sosq:"کیا سب کو ہنگامی پیغام بھیجنا ہے؟",help:"کو مدد چاہیے!",call:"فون کریں",done:"مسئلہ حل ہو گیا",noloc:"لوکیشن ابھی نہیں ملی۔",write:"پیغام لکھیں",photo:"تصویر لگائیں",post:"پوسٹ کریں",like:"پسند",dislike:"ناپسند",comments:"تبصرے",comment:"تبصرہ لکھیں",del:"حذف کریں",delq:"کیا اسے حذف کرنا ہے؟",full:"آج کی 25 تصویریں پوری ہو چکی ہیں۔",daily:"پوسٹیں ہر روز دوپہر 12 بجے حذف ہو جاتی ہیں۔",closed:"آپ ابھی پسند، ناپسند اور تبصرہ کر سکتے ہیں۔"},
+en:{auto:"auto",window:"Duty can only be started between 8pm and 6:30am.",night:"Duty is closed. Your dashboard opens at 8pm.",fillfeed:"Enter your mobile number.",checkfeed:"Enter name, father's name and an 11-digit mobile number.",title:"Amakhel Muhafiz",admin:"Admin",ameer:"Ameer",muhafiz:"Muhafiz",feed:"Feed",dash:"Dashboard",present:"Present",rep:"Reports",reqShort:"Requests",people:"Members and groups",myatt:"My attendance this month",id:"Login ID",pw:"Password",go:"Log in",out:"Log out",soon:"You are logged in. The other parts come in the next stages.",fill:"Enter your ID and password.",bad:"Login failed. Check your ID, password and internet.",no:"This option isn't allowed for you, or your account isn't approved yet.",other:"اردو",toreg:"Register",name:"Name",father:"Father's name",phone:"Mobile number",address:"Address",newpw:"New password (at least 8 characters)",send:"Send request",back:"Back",sent:"Request sent. After approval, log in with your mobile number.",check:"Fill every box. Number needs 11 digits, password at least 8 characters.",fail:"That didn't work. Check your internet; this number may already be registered.",reqs:"New requests",members:"Members",none:"None yet.",ok:"Approve",deny:"Reject",stop:"Suspend",start:"Reactivate",mkameer:"Make Ameer",mkmuh:"Make Muhafiz",reload:"Refresh",pending:"Pending",active:"Active",rejected:"Rejected",suspended:"Suspended",groups:"Groups",make:"Create 15 groups",add:"New group",rename:"Rename",ask:"Enter the group name",nogroup:"No group yet",mygroup:"My group",on:"Duty has started. Go to your places.",off:"Duty has not started.",ended:"Duty has ended.",begin:"Start duty",end:"End duty",sure:"Announce this to everyone?",next:"My next duty",plan:"Duty schedule",edit:"Change",which:"Enter group numbers, e.g. 1,2 (0 for none)",all:"All groups",checkin:"Check in (selfie)",checkout:"Check out",snap:"Take photo",cancel:"Cancel",here:"Set group area here",radius:"Radius in metres?",area:"Area is set",noarea:"Your group area is not set yet.",far:"You are outside the area. Distance (m):",denied:"Allow camera and location, then try again.",saved:"Saved.",fine:"All is well",bad2:"There is a problem",what:"Describe the problem",reports:"Situation reports",att:"Attendance",in:"In",outT:"Out",map:"Open map",selfie:"Show selfie",count:"Total duties",monthly:"Monthly attendance",sos:"SOS emergency",sosq:"Send an emergency alert to everyone?",help:"needs help!",call:"Call",done:"Problem solved",noloc:"No location yet.",write:"Write a message",photo:"Add photo",post:"Post",like:"Like",dislike:"Dislike",comments:"Comments",comment:"Write a comment",del:"Delete",delq:"Delete this?",full:"Today's 25 photos are used up.",daily:"Posts are deleted every day at 12 noon.",closed:"You can like, dislike and comment right now."}};
 let tab='dash',myMonth=[],L='ur',role='admin',m='',me=null,reg=false,kind='muhafiz',list=[],groups=[];const open=new Set();let posts=[],feedWatch=null,composer=null;const pics=new Map(),talk=new Map(),counts=new Map();let mine=null,att=[],reports=[],duty=null,plan={},watch=null;
+const feedPass=n=>'feed-'+n;
+function feedForm(){const f=role==='feed';$('#pw').parentElement.hidden=f;$('#idlab').textContent=T[L][f?'phone':'id'];$('#uid').inputMode=f?'numeric':'text';
+['#ra','#rw'].forEach(i=>$(i).parentElement.hidden=kind==='feed')}
 function draw(){document.documentElement.lang=L;document.documentElement.dir=L==='ur'?'rtl':'ltr';
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[L][e.dataset.t]);$('#lang').textContent=T[L].other;
-$('#msg').textContent=m?T[L][m]:'';$('#login').hidden=!!me||reg;$('#reg').hidden=!!me||!reg;$('#toreg').hidden=role!=='muhafiz'&&role!=='feed';panel();$('#home').hidden=!me;$('#who').textContent=me?(me.name||'')+' · '+T[L][me.role]:'';}
+$('#msg').textContent=m?T[L][m]:'';$('#login').hidden=!!me||reg;$('#reg').hidden=!!me||!reg;$('#toreg').hidden=role!=='muhafiz'&&role!=='feed';feedForm();panel();$('#home').hidden=!me;$('#who').textContent=me?(me.name||'')+' · '+T[L][me.role]:'';}
 $('#lang').onclick=()=>{L=L==='ur'?'en':'ur';draw()};
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));m='';draw()});
 async function profile(u){const s=await getDoc(doc(db,'users',u.uid));const d=s.data();return d&&d.status==='active'?d:null}
 const boss=()=>me&&(me.role==='admin'||me.role==='ameer');
+const inWindow=()=>{const x=(Math.floor(Date.now()/60000)+300)%1440;return x>=1200||x<390};
+const live=()=>!!duty?.on&&inWindow()&&duty.night===tonight();
+const locked=()=>me?.role==='muhafiz'&&!inWindow();
+const outText=a=>a.outAt?clock(a.outAt):a.night<tonight()||!inWindow()?'06:30 ('+T[L].auto+')':'—';
+let wasOpen=inWindow();
 function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
 const inTeam=()=>me&&(me.role==='ameer'||me.role==='muhafiz');
 const gname=id=>groups.find(g=>g.id===id)?.name||T[L].nogroup;
 async function save(job){try{await job();m=''}catch(x){m='fail'}await load()}
 function fold(key,title,parent){const d=el('details','',parent);d.className='card';d.dataset.f=key;d.open=open.has(key);el('summary',title,d);d.ontoggle=()=>d.open?open.add(key):open.delete(key);return d}
 function card(u,p){const t=T[L],c=el('div','',p);c.className='card';el('b',u.name+' — '+t[u.role],c);
-el('div',t.father+': '+u.father,c);el('div',t.phone+': '+u.phone,c);el('div',t.address+': '+u.address,c);el('div',t[u.status],c);if(me.role==='admin'&&u.status!=='pending')el('div',t.count+': '+att.filter(a=>a.uid===u.id).length,c);
+el('div',t.father+': '+u.father,c);el('div',t.phone+': '+u.phone,c);if(u.address)el('div',t.address+': '+u.address,c);el('div',t[u.status],c);if(me.role==='admin'&&u.status!=='pending')el('div',t.count+': '+att.filter(a=>a.uid===u.id).length,c);
 const btn=(k,change)=>el('button',t[k],c).onclick=e=>{e.target.disabled=true;save(()=>updateDoc(doc(db,'users',u.id),change))};
 if(u.status==='pending'){btn('ok',{status:'active'});btn('deny',{status:'rejected'});return}
 if(u.status!=='active')return btn('start',{status:'active'});
 if(u.role!=='feed'){const sel=el('select','',c);[{id:'',name:t.nogroup},...groups].forEach(g=>{el('option',g.name,sel).value=g.id});sel.value=u.group||'';sel.onchange=()=>save(()=>updateDoc(doc(db,'users',u.id),{group:sel.value}))}
-btn('stop',{status:'suspended'});u.role==='ameer'?btn('mkmuh',{role:'muhafiz'}):btn('mkameer',{role:'ameer'})}
+btn('stop',{status:'suspended'});if(u.role!=='feed')u.role==='ameer'?btn('mkmuh',{role:'muhafiz'}):btn('mkameer',{role:'ameer'})}
 const GN=['مسجد محمد صاحبزئی','مسجد شادی خیل','محلہ فقیر آباد، محلہ آستان خیل','مسجد پایان، محمد حبیب خان','مسجد علی، مسجد قدرت اللہ حاجی','مسجد اکبر استاد، مسجد زرو جان، مسجد حاجی حیات، عبدالخالق','مسجد بلوکر','مسجد ابوبکر، پانی اڈہ، مسجد تندروال','مسجد مہر علی شاہ، مسجد مولانا غلام بادشاہ، مدرسہ حافظ حسین احمد','مسجد میانی، مسجد اللہ نور کورونہ، مسجد خالد بن ولید','مسجد شاہی خیل، مسجد میر اجان، مسجد شیر باز خان','مسجد حجرہ، مسجد جہانگیر','کیکی مسجد','مسجد عمر فاروق، مسجد / مدرسہ شیر علی خان','مسجد غلام رسول، محلہ حاجی محمد رحمان'];
 const old=id=>/^g\d\d$/.test(id)&&+id.slice(1)>15;
 const pad=n=>String(n).padStart(2,'0'),gid=n=>'g'+pad(n);
@@ -85,11 +93,11 @@ return[gid(d>15?d-15:d)]}
 const names=(date,ids)=>+date.slice(8)===31&&!plan[date]?T[L].all:ids.map(gname).join('، ')||'—';
 function month(offset){const n=new Date(),y=n.getFullYear(),mo=n.getMonth()+offset,count=new Date(y,mo+1,0).getDate();return Array.from({length:count},(_,i)=>iso(new Date(y,mo,i+1)))}
 const tonight=()=>iso(new Date(Date.now()-12*3600e3));
-function dutyPart(p){const t=T[L],on=duty?.on;
+function dutyPart(p){const t=T[L],on=live();
 const b=el('div','',p);b.className='card';el('b',on?t.on:duty?t.ended:t.off,b);
 if(duty)el('div',duty.night+' — '+new Date(duty.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),b);
 if(on)el('div',names(duty.night,onNight(duty.night)),b);
-if(boss())el('button',on?t.end:t.begin,b).onclick=()=>{if(confirm(t.sure))save(()=>setDoc(doc(db,'status','duty'),{on:!on,night:on?duty.night:tonight(),at:Date.now()}))};
+if(boss())el('button',on?t.end:t.begin,b).onclick=()=>{if(!on&&!inWindow())return alert(t.window);if(confirm(t.sure))save(()=>setDoc(doc(db,'status','duty'),{on:!on,night:on?duty.night:tonight(),at:Date.now()}))};
 if(me.group){const mine=[...month(0),...month(1)].filter(d=>d>=tonight()&&onNight(d).includes(me.group)).slice(0,2);
 el('h1',t.next,p);el('div',mine.join(' ، ')||t.none,p)}
 if(boss())[0,1].forEach(o=>{const days=month(o),f=fold('plan'+o,t.plan+' '+days[0].slice(0,7),p);
@@ -118,18 +126,18 @@ async function setArea(g,button){const r=Number(prompt(T[L].radius,g.radius||500
 task(button,async()=>{const pos=await where1();await updateDoc(doc(db,'groups',g.id),{lat:pos.latitude,lng:pos.longitude,radius:r})})}
 function areaPart(g,parent){const t=T[L];el('div',g.lat==null?'':t.area+' ('+g.radius+'m)',parent);const b=el('button',t.here,parent);b.onclick=()=>setArea(g,b)}
 function attendancePart(p){const t=T[L],add=(k,job)=>{const b=el('button',t[k],p);b.onclick=()=>task(b,job)};
-if(inTeam()){const due=duty?.on&&me.group&&onNight(duty.night).includes(me.group);
+if(inTeam()){const due=live()&&me.group&&onNight(duty.night).includes(me.group);
 if(due&&!mine)add('checkin',checkIn);
-if(mine){const c=el('div',t.in+': '+clock(mine.inAt)+' — '+t.outT+': '+clock(mine.outAt),p);c.className='card';if(!mine.outAt)add('checkout',checkOut)}
-if(duty?.on&&mine&&!mine.outAt){add('fine',()=>report(true));add('bad2',()=>report(false))}}
+if(mine){const c=el('div',t.in+': '+clock(mine.inAt)+' — '+t.outT+': '+outText(mine),p);c.className='card';if(!mine.outAt&&inWindow())add('checkout',checkOut)}
+if(live()&&mine&&!mine.outAt){add('fine',()=>report(true));add('bad2',()=>report(false))}}
 if(!boss())return;
 const rf=fold('reports',t.reports+' ('+reports.length+')',p);
 reports.forEach(r=>{const c=el('div','',rf);c.className='card';el('b',(r.ok?'✅ ':'⚠️ ')+r.name+' — '+gname(r.group),c);el('div',clock(r.at)+' '+(r.ok?t.fine:r.note),c);mapLink(r.lat,r.lng,c)});
 const today=att.filter(a=>a.night===(duty?.night||tonight())),af=fold('att',t.att+' ('+today.length+')',p);
-today.forEach(a=>{const c=el('div','',af);c.className='card';el('b',a.name+' — '+gname(a.group),c);el('div',t.in+': '+clock(a.inAt)+' — '+t.outT+': '+clock(a.outAt),c);mapLink(a.inLat,a.inLng,c);
+today.forEach(a=>{const c=el('div','',af);c.className='card';el('b',a.name+' — '+gname(a.group),c);el('div',t.in+': '+clock(a.inAt)+' — '+t.outT+': '+outText(a),c);mapLink(a.inLat,a.inLng,c);
 if(a.night<iso(cutoff()))return;const b=el('button',t.selfie,c);b.onclick=async()=>{b.disabled=true;try{const s=await getDoc(doc(db,'selfies',a.id));el('img','',c).src=s.data().img}catch(x){b.disabled=false}}})}
 const myId=()=>auth.currentUser.uid;
-const canPost=()=>me.role==='admin'||me.role==='ameer'||(me.role==='muhafiz'&&!!duty?.on&&!!mine&&!mine.outAt);
+const canPost=()=>me.role==='admin'||me.role==='ameer'||(me.role==='muhafiz'&&live()&&!!mine&&!mine.outAt);
 const fail=()=>alert(T[L].fail);
 async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}
 function makeComposer(){const box=document.createElement('div');box.className='col';
@@ -161,7 +169,7 @@ try{const old=await getDocs(query(collection(db,'posts'),where('at','<',c)));
 for(const d of old.docs){const com=await getDocs(collection(db,'posts',d.id,'comments'));for(const k of com.docs)await deleteDoc(k.ref);
 const b=writeBatch(db);b.delete(d.ref);if(d.data().img)b.delete(doc(db,'postImages',d.id));await b.commit()}}catch(x){swept=0}
 try{const pics2=await getDocs(collection(db,'selfies'));for(const d of pics2.docs)if(d.id.split('_')[0]<iso(c))await deleteDoc(d.ref)}catch(x){swept=0}}
-setInterval(()=>{if(me&&feedWatch&&since!==cutoff().getTime()){stopFeed();startFeed();sweep();draw()}},30000);
+setInterval(()=>{if(me&&wasOpen!==inWindow()){wasOpen=inWindow();draw();load()}if(me&&feedWatch&&since!==cutoff().getTime()){stopFeed();startFeed();sweep();draw()}},30000);
 function startFeed(){if(!feedWatch)since=cutoff().getTime(),feedWatch=onSnapshot(query(collection(db,'posts'),where('at','>=',cutoff()),orderBy('at','desc'),limit(200)),s=>{posts=s.docs.map(d=>({...d.data({serverTimestamps:'estimate'}),id:d.id}));draw()},()=>{feedWatch=null})}
 function stopFeed(){if(feedWatch)feedWatch();feedWatch=null;posts=[];composer=null;pics.clear();talk.clear();counts.clear()}
 const monthKey=o=>{const n=new Date();return iso(new Date(n.getFullYear(),n.getMonth()+o,1)).slice(0,7)};
@@ -180,7 +188,7 @@ function sosPart(p){const t=T[L];alarms.forEach(a=>{const c=el('div','',p);c.cla
 if(a.phone)el('a',t.call+': '+a.phone,c).href='tel:'+a.phone;if(me.role!=='feed'){const l=locs.get(a.id)?.at;l?mapLink(l.lat,l.lng,c):el('div',t.noloc,c)}
 if(boss()||a.uid===myId())el('button',t.done,c).onclick=()=>updateDoc(doc(db,'sos',a.id),{open:false}).catch(fail)});
 const b=el('button',t.sos,p);b.className='sos';b.onclick=sendSos}
-function tabBar(p){const bar=el('nav','',p);bar.className='tabs';(me.role==='feed'?['feed']:['dash','feed']).forEach(k=>{const b=el('button',T[L][k],bar);b.setAttribute('aria-pressed',me.role==='feed'||tab===k);b.onclick=()=>{tab=k;if(k==='feed')counts.clear();draw();scrollTo(0,0)}})}
+function tabBar(p){const bar=el('nav','',p);bar.className='tabs';(me.role==='feed'||locked()?['feed']:['dash','feed']).forEach(k=>{const b=el('button',T[L][k],bar);b.setAttribute('aria-pressed',me.role==='feed'||locked()||tab===k);b.onclick=()=>{tab=k;if(k==='feed')counts.clear();draw();scrollTo(0,0)}})}
 const title=(x,rows,p)=>{el('h1',x+' ('+rows.length+')',p);if(!rows.length)el('div',T[L].none,p)};
 function team(p){const t=T[L];el('h1',t.mygroup+': '+gname(me.group),p);const own=groups.find(g=>g.id===me.group);if(own&&me.role==='ameer')areaPart(own,p);
 list.filter(u=>me.group&&u.group===me.group&&u.status==='active').forEach(u=>{const c=el('div',u.name+' — '+t[u.role]+' — '+u.phone,p);c.className='card'})}
@@ -197,9 +205,10 @@ mine.forEach(u=>el('div',u.name+' — '+t[u.role]+(u.status==='active'?'':' ('+t
 el('button',t.rename,d).onclick=()=>{const n=prompt(t.ask,g.name)?.trim();if(n)save(()=>updateDoc(doc(db,'groups',g.id),{name:n}))};areaPart(g,d)});
 el('button',t.add,box).onclick=()=>{const n=prompt(t.ask)?.trim();if(n)save(()=>setDoc(doc(db,'groups','x'+Date.now()),{name:n}))}}
 if(inTeam())team(box)}
-function myAttPart(p){const t=T[L],f=fold('myatt',t.myatt+' ('+myMonth.length+')',p);if(!myMonth.length)el('div',t.none,f);myMonth.forEach(a=>{const c=el('div','',f);c.className='card';el('b',a.night,c);el('div',t.in+': '+clock(a.inAt)+' — '+t.outT+': '+clock(a.outAt),c)})}
+function myAttPart(p){const t=T[L],f=fold('myatt',t.myatt+' ('+myMonth.length+')',p);if(!myMonth.length)el('div',t.none,f);myMonth.forEach(a=>{const c=el('div','',f);c.className='card';el('b',a.night,c);el('div',t.in+': '+clock(a.inAt)+' — '+t.outT+': '+outText(a),c)})}
 function panel(){const p=$('#panel'),t=T[L];p.textContent='';$('#soon').hidden=!!me;$('main').classList.toggle('in',!!me);if(!me)return;tabBar(p);sosPart(p);
-if(me.role==='feed'||tab==='feed'){feedPart(p);return}
+if(locked()){el('div',t.night,p).className='card';open.add('feed')}
+if(me.role==='feed'||locked()||tab==='feed'){feedPart(p);return}
 if(boss()){tiles(p);dutyPart(p);attendancePart(p);if(me.role==='admin')monthly(p);peoplePart(p)}
 else{attendancePart(p);dutyPart(p);myAttPart(p);team(p)}
 el('button',t.reload,p).onclick=load}
@@ -218,18 +227,18 @@ if(inTeam()){const s=await getDoc(doc(db,'attendance',night+'_'+auth.currentUser
 if(me.role==='muhafiz'){const got=await Promise.all(month(0).filter(d=>d<=iso(new Date())).map(d=>getDoc(doc(db,'attendance',d+'_'+auth.currentUser.uid)).catch(()=>null)));myMonth=got.filter(x=>x?.exists()).map(x=>x.data()).reverse()}
 if(boss()){att=rows(await getDocs(me.role==='admin'?ac:query(ac,where('night','==',night))));
 reports=rows(await getDocs(query(collection(db,'reports'),where('night','==',night)))).sort((a,b)=>b.at-a.at)}}catch(x){m='fail'}draw()}
-document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 $('#toreg').onclick=()=>{reg=true;m='';kind=role;document.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===kind));draw()};
 $('#back').onclick=()=>{reg=false;m='';draw()};
-$('#send').onclick=async()=>{const v=i=>$(i).value.trim(),data={name:v('#rn'),father:v('#rf'),phone:v('#rp'),address:v('#ra'),role:kind,status:'pending'},pw=$('#rw').value;
-if(!data.name||!data.father||!data.address||!/^03\d{9}$/.test(data.phone)||pw.length<8){m='check';return draw()}
+$('#send').onclick=async()=>{const v=i=>$(i).value.trim(),data={name:v('#rn'),father:v('#rf'),phone:v('#rp'),address:v('#ra'),role:kind,status:'pending'},pw=kind==='feed'?feedPass(data.phone):$('#rw').value;if(kind==='feed')data.address='';
+if(!data.name||!data.father||(kind!=='feed'&&!data.address)||!/^03\d{9}$/.test(data.phone)||pw.length<8){m=kind==='feed'?'checkfeed':'check';return draw()}
 busy=true;$('#send').disabled=true;const email=data.phone+'@amakhel.app';
 try{let c;try{c=await createUserWithEmailAndPassword(auth,email,pw)}catch(x){if(x.code!=='auth/email-already-in-use')throw x;c=await signInWithEmailAndPassword(auth,email,pw)}
 const r=doc(db,'users',c.user.uid);if(!(await getDoc(r)).exists())await setDoc(r,data);
 m='sent';reg=false;document.querySelectorAll('#reg input').forEach(i=>i.value='')}catch(x){m='fail'}
 await signOut(auth).catch(()=>{});busy=false;$('#send').disabled=false;draw()};
 let busy=false;
-$('#go').onclick=async()=>{const id=$('#uid').value.trim().toLowerCase(),pw=$('#pw').value;m='';if(!id||!pw){m='fill';return draw()}
+$('#go').onclick=async()=>{const id=$('#uid').value.trim().toLowerCase(),pw=role==='feed'?feedPass(id):$('#pw').value;m='';if(!id||!pw){m=role==='feed'?'fillfeed':'fill';return draw()}
 busy=true;$('#go').disabled=true;
 try{const c=await signInWithEmailAndPassword(auth,id+'@amakhel.app',pw);const d=await profile(c.user).catch(()=>null);
 if(!d||d.role!==role){await signOut(auth);m='no'}else{me=d;$('#pw').value=''}}catch(e){m='bad'}
