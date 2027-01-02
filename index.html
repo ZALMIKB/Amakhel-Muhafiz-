@@ -150,7 +150,7 @@ function makeComposer(){const box=document.createElement('div');box.className='c
 const text=el('textarea','',box);text.maxLength=2000;text.dir='auto';const lab=el('label','',box),cap=el('span','',lab),file=el('input','',lab);file.type='file';file.accept='image/*';const send=el('button','',box);
 box.relabel=()=>{const t=T[L];text.placeholder=t.write;cap.textContent=t.photo;send.textContent=t.post};
 send.onclick=async()=>{const body=text.value.trim(),f=file.files[0];if(!body&&!f)return;if(f&&posts.filter(x=>x.img).length>=25)return alert(T[L].full);send.disabled=true;
-let step='photo';try{const img=f?await shrink(f):'';step='save',r=doc(collection(db,'posts')),b=writeBatch(db);
+let step='photo';try{const img=f?await shrink(f):'';step='save';const r=doc(collection(db,'posts')),b=writeBatch(db);
 b.set(r,{uid:myId(),name:me.name,role:me.role,text:body,img:!!img,at:serverTimestamp(),votes:{}});if(img)b.set(doc(db,'postImages',r.id),{img});
 await b.commit();text.value='';file.value=''}catch(x){alert(T[L].fail+'\n['+step+': '+(x.code||x.name)+']')}send.disabled=false};return box}
 async function loadTalk(id){const s=await getDocs(query(collection(db,'posts',id,'comments'),orderBy('at')));talk.set(id,s.docs.map(d=>({...d.data(),id:d.id})));counts.set(id,s.size);draw()}
