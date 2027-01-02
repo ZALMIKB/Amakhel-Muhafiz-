@@ -24,6 +24,21 @@ label{text-align:start}[hidden]{display:none!important}
 .card.alarm{background:#8f1420;border:3px solid #ff6b6b}.alarm a{color:#fff;display:block;padding:8px 0;font-weight:700}#panel .sos{background:#c81e2d;border-color:#ff8a8a;min-height:64px;font-size:20px}
 .tabs{position:sticky;top:0;z-index:5;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;background:#081a36;padding:8px 0;border-bottom:1px solid #2b5ea8}main.in>img{width:72px;height:72px}.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tiles button{padding:6px;font-size:13px}.tiles b{display:block;font-size:22px}.acts{display:flex;gap:8px}.acts button{flex:1;margin:8px 0 0}
 .card button{margin-block-start:8px;margin-inline-end:8px;min-height:44px}
+body{background:linear-gradient(180deg,#10295a,#050f24) fixed;min-height:100vh}
+button{background:linear-gradient(180deg,#25467d,#142b52);border:1px solid #4d7fd0;box-shadow:0 5px 0 #040b1a,0 8px 14px #0008,inset 0 1px 0 #ffffff40;margin-bottom:5px}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #040b1a}
+button[aria-pressed=true],.go{background:linear-gradient(180deg,#3b82f6,#1a4fb8)}
+#panel .sos{background:linear-gradient(180deg,#f4475a,#a8101f);box-shadow:0 7px 0 #5c0711,0 12px 18px #0009,inset 0 2px 0 #ffffff55;margin-bottom:8px}
+.card{background:linear-gradient(160deg,#17325e,#0b1d3d);box-shadow:0 10px 20px #0009,inset 0 1px 0 #ffffff30}.card.alarm{background:#8f1420}
+.day body{background:linear-gradient(180deg,#f4f8ff,#dbe7f8) fixed;color:#0b1f40}
+.day h1,.day .card a{color:#0b4a9e}.day .tabs{background:#eaf1fc;border-color:#b7ccea}
+.day button{background:linear-gradient(180deg,#fff,#e3edfb);color:#0b1f40;border-color:#9bb8e4;box-shadow:0 5px 0 #a9c0e2,0 8px 14px #1b3a6b33}
+.day button:active{box-shadow:0 1px 0 #a9c0e2}
+.day button[aria-pressed=true],.day .go{background:linear-gradient(180deg,#3b82f6,#1a4fb8);color:#fff}
+.day #panel .sos{background:linear-gradient(180deg,#f4475a,#a8101f);color:#fff;box-shadow:0 7px 0 #7a0a16,0 12px 18px #7a0a1655}
+.day .card{background:#fff;border-color:#b7ccea;box-shadow:0 8px 18px #1b3a6b2e}
+.day .card.alarm{background:#8f1420;color:#fff}.day .alarm a{color:#fff}
+.day input,.day textarea,.day .card select{background:#fff;color:#0b1f40;border:1px solid #9bb8e4}
 </style></head><body><main>
 <button id="lang">English</button>
 <img src="icon-512.png" alt="Islahi Tehreek Amakhel">
@@ -60,7 +75,9 @@ let tab='dash',myMonth=[],L='ur',role='admin',m='',me=null,reg=false,kind='muhaf
 const feedPass=n=>'feed-'+n;
 function feedForm(){const f=role==='feed';$('#pw').parentElement.hidden=f;$('#idlab').textContent=T[L][f?'phone':'id'];$('#uid').inputMode=f?'numeric':'text';
 ['#ra','#rw'].forEach(i=>$(i).parentElement.hidden=kind==='feed')}
-function draw(){document.documentElement.lang=L;document.documentElement.dir=L==='ur'?'rtl':'ltr';
+const isDay=()=>{const x=(Math.floor(Date.now()/60000)+300)%1440;return x>=390&&x<1080};
+function theme(){const d=isDay();document.documentElement.classList.toggle('day',d);$('meta[name=theme-color]').content=d?'#f4f8ff':'#081a36'}
+function draw(){theme();document.documentElement.lang=L;document.documentElement.dir=L==='ur'?'rtl':'ltr';
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[L][e.dataset.t]);$('#lang').textContent=T[L].other;
 $('#msg').textContent=m?T[L][m]:'';$('#login').hidden=!!me||reg;$('#reg').hidden=!!me||!reg;$('#toreg').hidden=role!=='muhafiz'&&role!=='feed';feedForm();panel();$('#home').hidden=!me;$('#who').textContent=me?(me.name||'')+' · '+T[L][me.role]:'';}
 $('#lang').onclick=()=>{L=L==='ur'?'en':'ur';draw()};
@@ -175,7 +192,7 @@ try{const old=await getDocs(query(collection(db,'posts'),where('at','<',c)));
 for(const d of old.docs){const com=await getDocs(collection(db,'posts',d.id,'comments'));for(const k of com.docs)await deleteDoc(k.ref);
 const b=writeBatch(db);b.delete(d.ref);if(d.data().img)b.delete(doc(db,'postImages',d.id));await b.commit()}}catch(x){swept=0}
 try{const pics2=await getDocs(collection(db,'selfies'));for(const d of pics2.docs)if(d.id.split('_')[0]<iso(c))await deleteDoc(d.ref)}catch(x){swept=0}}
-setInterval(()=>{if(me&&wasOpen!==inWindow()){wasOpen=inWindow();draw();load()}if(me&&feedWatch&&since!==cutoff().getTime()){stopFeed();startFeed();sweep();draw()}},30000);
+setInterval(()=>{theme();if(me&&wasOpen!==inWindow()){wasOpen=inWindow();draw();load()}if(me&&feedWatch&&since!==cutoff().getTime()){stopFeed();startFeed();sweep();draw()}},30000);
 function startFeed(){if(!feedWatch)since=cutoff().getTime(),feedWatch=onSnapshot(query(collection(db,'posts'),where('at','>=',cutoff()),orderBy('at','desc'),limit(200)),s=>{posts=s.docs.map(d=>({...d.data({serverTimestamps:'estimate'}),id:d.id}));draw()},()=>{feedWatch=null})}
 function stopFeed(){if(feedWatch)feedWatch();feedWatch=null;posts=[];composer=null;pics.clear();talk.clear();counts.clear()}
 const monthKey=o=>{const n=new Date();return iso(new Date(n.getFullYear(),n.getMonth()+o,1)).slice(0,7)};
