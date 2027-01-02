@@ -144,14 +144,15 @@ if(a.night<iso(cutoff()))return;const b=el('button',t.selfie,c);b.onclick=async(
 const myId=()=>auth.currentUser.uid;
 const canPost=()=>me.role==='admin'||me.role==='ameer'||(me.role==='muhafiz'&&live()&&!!mine&&!mine.outAt);
 const fail=()=>alert(T[L].fail);
-async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}
+async function shrink(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();let side=640,q=.6,out;
+do{const k=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);side=Math.round(side*.8);q=Math.max(.4,q-.05)}while(out.length>250000&&side>100);return out}finally{URL.revokeObjectURL(url)}}
 function makeComposer(){const box=document.createElement('div');box.className='col';
 const text=el('textarea','',box);text.maxLength=2000;text.dir='auto';const lab=el('label','',box),cap=el('span','',lab),file=el('input','',lab);file.type='file';file.accept='image/*';const send=el('button','',box);
 box.relabel=()=>{const t=T[L];text.placeholder=t.write;cap.textContent=t.photo;send.textContent=t.post};
 send.onclick=async()=>{const body=text.value.trim(),f=file.files[0];if(!body&&!f)return;if(f&&posts.filter(x=>x.img).length>=25)return alert(T[L].full);send.disabled=true;
-try{const img=f?await shrink(f):'',r=doc(collection(db,'posts')),b=writeBatch(db);
+let step='photo';try{const img=f?await shrink(f):'';step='save',r=doc(collection(db,'posts')),b=writeBatch(db);
 b.set(r,{uid:myId(),name:me.name,role:me.role,text:body,img:!!img,at:serverTimestamp(),votes:{}});if(img)b.set(doc(db,'postImages',r.id),{img});
-await b.commit();text.value='';file.value=''}catch(x){fail()}send.disabled=false};return box}
+await b.commit();text.value='';file.value=''}catch(x){alert(T[L].fail+'\n['+step+': '+(x.code||x.name)+']')}send.disabled=false};return box}
 async function loadTalk(id){const s=await getDocs(query(collection(db,'posts',id,'comments'),orderBy('at')));talk.set(id,s.docs.map(d=>({...d.data(),id:d.id})));counts.set(id,s.size);draw()}
 function countLabel(id,b){b.textContent=counts.get(id)?'💬 '+counts.get(id):'💬';b.setAttribute('aria-label',T[L].comments+' '+(counts.get(id)??''));if(counts.has(id))return;counts.set(id,null);
 getCountFromServer(collection(db,'posts',id,'comments')).then(s=>{counts.set(id,s.data().count);draw()}).catch(()=>{})}
